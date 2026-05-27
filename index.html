@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Studia Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --lime:#C6FF33;--ink:#111111;--violet:#4F44E0;--violet100:#E8E5FF;
+  --pink:#FF4FCA;--green:#22C55E;--red:#EF4444;--card:#1A1A1A;--border:#2A2A2A;--muted:#666
+}
+body{font-family:'Inter',sans-serif;background:var(--ink);color:#fff;min-height:100vh;display:flex;flex-direction:column}
+
+/* HEADER */
+.header{background:#111;padding:10px 20px;display:flex;align-items:center;border-bottom:1px solid var(--border)}
+.badge{background:var(--pink);color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:6px 16px;border-radius:999px}
+
+/* SETUP */
+#setup-screen{padding:40px 28px;max-width:680px;margin:0 auto;width:100%}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--lime);margin-bottom:10px}
+.screen-title{font-size:38px;font-weight:900;letter-spacing:-0.04em;line-height:1.1;margin-bottom:10px}
+.screen-sub{font-size:15px;color:var(--muted);line-height:1.65;margin-bottom:28px}
+
+/* AI prompt collapsible */
+.ai-bar{background:#0d1a0d;border:1.5px solid #1a3a1a;border-radius:14px;margin-bottom:24px;overflow:hidden}
+.ai-bar-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;cursor:pointer;user-select:none}
+.ai-bar-title{font-size:13px;font-weight:700;color:#1DB954;display:flex;align-items:center;gap:8px}
+.ai-bar-sub{font-size:11px;color:#2d5a2d;font-weight:500}
+.ai-chevron{font-size:12px;color:#2d5a2d;transition:transform .2s}
+.ai-chevron.open{transform:rotate(180deg)}
+.ai-bar-body{display:none;padding:0 18px 18px}
+.ai-bar-body.open{display:block}
+.prompt-label{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#2d5a2d;margin-bottom:8px}
+.prompt-box{background:#0a120a;border:1.5px solid #1a3a1a;border-radius:10px;padding:14px 16px;font-size:12px;line-height:1.7;color:#888;font-family:'Inter',sans-serif;white-space:pre-wrap;margin-bottom:12px;max-height:320px;overflow-y:auto}
+.btn-copy{background:var(--lime);color:#111;border:none;padding:8px 20px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer;font-family:'Inter',sans-serif;transition:opacity .2s}
+.btn-copy:hover{opacity:.82}
+.copy-confirm{font-size:12px;color:var(--green);font-weight:700;margin-left:10px;opacity:0;transition:opacity .3s}
+.prompt-note{font-size:11px;color:#2d5a2d;margin-top:10px;font-weight:500;line-height:1.5}
+
+.field-label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#444;margin-bottom:8px}
+textarea{width:100%;background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:16px;font-family:'Inter',sans-serif;font-size:14px;line-height:1.75;color:#fff;resize:vertical;outline:none;transition:border .2s}
+textarea::placeholder{color:#333}
+textarea:focus{border-color:var(--lime)}
+.hint{font-size:12px;color:#333;margin-top:8px;font-weight:500}
+
+.btn-primary{background:var(--lime);color:var(--ink);border:none;padding:14px 32px;border-radius:999px;font-size:16px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:opacity .2s;margin-top:20px;font-family:'Inter',sans-serif}
+.btn-primary:hover{opacity:.85}
+.btn-primary:disabled{opacity:.3;cursor:not-allowed}
+
+/* QUIZ */
+#quiz-screen{display:none;flex:1;flex-direction:column;padding:28px 24px;max-width:680px;margin:0 auto;width:100%}
+.quiz-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.q-counter{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#444}
+.q-score{font-size:13px;font-weight:800;color:var(--lime)}
+.progress-bar{width:100%;height:3px;background:#1e1e1e;border-radius:2px;margin-bottom:28px;overflow:hidden}
+.progress-fill{height:100%;background:var(--lime);border-radius:2px;transition:width .4s}
+
+.quiz-card{background:var(--card);border-radius:24px;border:1.5px solid var(--border);border-top:3px solid var(--lime);padding:28px 28px 24px;margin-bottom:20px}
+.subject-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lime);margin-bottom:14px;background:rgba(198,255,51,.08);padding:4px 12px;border-radius:999px}
+.question-text{font-size:22px;font-weight:800;line-height:1.35;color:#fff;letter-spacing:-.02em}
+
+.options-list{display:flex;flex-direction:column;gap:10px;margin-top:24px}
+.option-btn{background:#111;border:1.5px solid var(--border);border-radius:14px;padding:16px 20px;font-size:15px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;text-align:left;line-height:1.4;transition:all .18s;display:flex;align-items:center;gap:14px;color:#ccc}
+.option-btn:hover:not(:disabled){border-color:var(--lime);color:#fff;background:#1a1a1a}
+.option-btn:disabled{cursor:default}
+.opt-letter{width:30px;height:30px;border-radius:50%;background:#1e1e1e;border:1.5px solid #333;color:#555;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .18s}
+.option-btn.correct{border-color:var(--green);background:rgba(34,197,94,.08);color:#fff}
+.option-btn.correct .opt-letter{background:var(--green);border-color:var(--green);color:#fff}
+.option-btn.wrong{border-color:var(--red);background:rgba(239,68,68,.08);color:#fff}
+.option-btn.wrong .opt-letter{background:var(--red);border-color:var(--red);color:#fff}
+.option-btn.reveal-correct{border-color:var(--green);background:rgba(34,197,94,.08);color:#fff}
+.option-btn.reveal-correct .opt-letter{background:var(--green);border-color:var(--green);color:#fff}
+
+.feedback-bar{border-radius:12px;padding:14px 18px;font-size:14px;font-weight:600;display:none;align-items:center;gap:10px;line-height:1.5;margin-top:4px}
+.feedback-bar.correct{background:rgba(34,197,94,.1);color:#4ade80;border:1.5px solid rgba(34,197,94,.25)}
+.feedback-bar.wrong{background:rgba(239,68,68,.1);color:#f87171;border:1.5px solid rgba(239,68,68,.25)}
+
+.next-wrap{display:flex;justify-content:flex-end;margin-top:16px}
+.btn-next{background:var(--lime);color:var(--ink);border:none;padding:13px 28px;border-radius:999px;font-size:15px;font-weight:900;cursor:pointer;display:none;font-family:'Inter',sans-serif;transition:opacity .2s}
+.btn-next:hover{opacity:.85}
+
+/* SUMMARY */
+#summary-screen{display:none;padding:48px 28px;max-width:640px;margin:0 auto;width:100%;text-align:center}
+.sum-emoji{font-size:56px;margin-bottom:16px}
+.sum-title{font-size:36px;font-weight:900;letter-spacing:-.03em;margin-bottom:8px}
+.sum-sub{font-size:16px;color:var(--muted);line-height:1.65;margin-bottom:28px}
+.score-pill{display:inline-block;background:var(--lime);color:var(--ink);padding:10px 36px;border-radius:999px;font-size:28px;font-weight:900;margin-bottom:32px;letter-spacing:-.02em}
+.prog-wrap{margin-bottom:36px;text-align:left}
+.prog-label{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:#444;margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em}
+.prog-bar{width:100%;height:6px;background:#1e1e1e;border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width .9s ease}
+.results-list{text-align:left;margin-bottom:36px}
+.result-item{display:flex;align-items:flex-start;gap:12px;padding:16px;border-radius:16px;margin-bottom:10px;background:var(--card);border:1.5px solid var(--border)}
+.result-item.r-correct{border-color:rgba(34,197,94,.3)}
+.result-item.r-wrong{border-color:rgba(239,68,68,.3)}
+.result-q{font-size:14px;font-weight:700;margin-bottom:4px;color:#fff}
+.result-a{font-size:13px;color:var(--muted);font-weight:500;line-height:1.5}
+.ca{color:var(--green);font-weight:700}
+.wa{color:var(--red);font-weight:700}
+.sum-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn-ghost{background:transparent;border:1.5px solid var(--border);color:var(--muted);padding:12px 24px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif}
+.btn-ghost:hover{border-color:#fff;color:#fff}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="badge">✦ Quiz</div>
+</div>
+
+<!-- SETUP -->
+<div id="setup-screen">
+  <div class="eyebrow">Revision tool</div>
+  <h1 class="screen-title">Create your quiz.</h1>
+  <p class="screen-sub">Paste your questions and answers below. Each needs a question, the correct answer, and three wrong answers.</p>
+
+  <!-- AI Prompt Helper -->
+  <div class="ai-bar">
+    <div class="ai-bar-header" onclick="toggleAiBar()">
+      <div>
+        <div class="ai-bar-title">✦ Need help writing questions?</div>
+        <div class="ai-bar-sub">Copy this prompt into Claude or ChatGPT to generate quiz content</div>
+      </div>
+      <div class="ai-chevron" id="ai-chevron">▼</div>
+    </div>
+    <div class="ai-bar-body" id="ai-bar-body">
+      <div class="prompt-label">Copy this prompt</div>
+      <div class="prompt-box">I'm a GCSE teacher creating a multiple-choice quiz. Please generate [NUMBER] questions about [TOPIC/SUBJECT].
+
+For each question, provide:
+- The question
+- The correct answer
+- Three plausible but wrong answers (distractors)
+
+Format each question EXACTLY like this:
+
+Question: [question text]
+Answer: [correct answer]
+Wrong1: [wrong answer]
+Wrong2: [wrong answer]
+Wrong3: [wrong answer]
+
+Rules for distractors:
+- Make them plausible — students should have to think
+- Similar length and style to the correct answer
+- No obviously absurd options
+- Do not label which is correct beyond the "Answer:" line
+
+Example output:
+Question: What is the powerhouse of the cell?
+Answer: Mitochondria
+Wrong1: Nucleus
+Wrong2: Ribosome
+Wrong3: Cell membrane</div>
+      <button class="btn-copy" onclick="copyPrompt()">Copy prompt</button>
+      <span class="copy-confirm" id="copy-confirm">✓ Copied!</span>
+      <p class="prompt-note">Paste the AI's response into the box below. The tool will read the Question/Answer/Wrong1/Wrong2/Wrong3 format automatically.</p>
+    </div>
+  </div>
+
+  <div class="field-label">Questions, Answers &amp; Wrong Answers</div>
+  <textarea id="qa-input" rows="14" placeholder="Question: What is the powerhouse of the cell?
+Answer: Mitochondria
+Wrong1: Nucleus
+Wrong2: Ribosome
+Wrong3: Cell membrane
+
+Question: What is Newton's 2nd law?
+Answer: Force equals mass times acceleration (F = ma)
+Wrong1: Force equals mass divided by acceleration
+Wrong2: Force equals mass plus velocity
+Wrong3: Force equals weight times gravity"></textarea>
+  <p class="hint">Format: Question / Answer / Wrong1 / Wrong2 / Wrong3 — separate each set with a blank line.</p>
+  <button class="btn-primary" id="gen-btn" onclick="buildQuiz()">Start quiz →</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz-screen">
+  <div class="quiz-meta">
+    <div class="q-counter" id="q-counter">QUESTION 1 OF 10</div>
+    <div class="q-score" id="q-score">0 correct</div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  <div class="quiz-card">
+    <div class="subject-tag" id="subject-tag">✦ QUIZ</div>
+    <div class="question-text" id="question-text"></div>
+    <div class="options-list" id="options-list"></div>
+    <div class="feedback-bar" id="feedback-bar"><span id="fb-icon"></span><span id="fb-text"></span></div>
+  </div>
+  <div class="next-wrap">
+    <button class="btn-next" id="btn-next" onclick="nextQuestion()">Next →</button>
+  </div>
+</div>
+
+<!-- SUMMARY -->
+<div id="summary-screen">
+  <div class="sum-emoji" id="sum-emoji">🎓</div>
+  <h2 class="sum-title">Quiz complete.</h2>
+  <p class="sum-sub" id="sum-sub"></p>
+  <div class="score-pill" id="sum-score">0 / 0</div>
+  <div class="prog-wrap">
+    <div class="prog-label"><span>Score</span><span id="sum-pct"></span></div>
+    <div class="prog-bar"><div class="prog-fill" id="sum-prog-fill" style="width:0%"></div></div>
+  </div>
+  <div class="results-list" id="results-list"></div>
+  <div class="sum-btns">
+    <button class="btn-primary" onclick="retryQuiz()">Try again</button>
+    <button class="btn-ghost" onclick="goBack()">New quiz</button>
+  </div>
+</div>
+
+<script>
+const LETTERS = ['A','B','C','D'];
+let questions = [], cur = 0, score = 0, userAnswers = [];
+let aiOpen = false;
+
+function toggleAiBar() {
+  aiOpen = !aiOpen;
+  document.getElementById('ai-bar-body').className = 'ai-bar-body' + (aiOpen ? ' open' : '');
+  document.getElementById('ai-chevron').className = 'ai-chevron' + (aiOpen ? ' open' : '');
+}
+
+function copyPrompt() {
+  const text = document.querySelector('.prompt-box').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const c = document.getElementById('copy-confirm');
+    c.style.opacity = '1';
+    setTimeout(() => c.style.opacity = '0', 2000);
+  });
+}
+
+function parseInput(raw) {
+  const questions = [];
+  const blocks = raw.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
+  for (const block of blocks) {
+    const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
+    let q='', correct='', wrongs=[];
+    for (const line of lines) {
+      if (/^question[:\s]/i.test(line))      q       = line.replace(/^question[:\s]+/i,'').trim();
+      else if (/^answer[:\s]/i.test(line))   correct = line.replace(/^answer[:\s]+/i,'').trim();
+      else if (/^wrong\d?[:\s]/i.test(line)) wrongs.push(line.replace(/^wrong\d?[:\s]+/i,'').trim());
+    }
+    if (q && correct && wrongs.length >= 3) {
+      questions.push({ question: q, correct, wrongs: wrongs.slice(0,3) });
+    }
+  }
+  return questions;
+}
+
+function shuffle(arr) {
+  for (let i = arr.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i+1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function buildQuiz() {
+  const raw = document.getElementById('qa-input').value.trim();
+  if (!raw) { alert('Please enter your questions.'); return; }
+  const parsed = parseInput(raw);
+  if (parsed.length === 0) { alert('No valid questions found.\n\nUse the format:\nQuestion: …\nAnswer: …\nWrong1: …\nWrong2: …\nWrong3: …'); return; }
+
+  questions = parsed.map(item => {
+    // Shuffle so correct answer is not always first/same position
+    const opts = shuffle([item.correct, ...item.wrongs]);
+    return { question: item.question, correct: item.correct, options: opts };
+  });
+  userAnswers = new Array(questions.length).fill(null);
+  cur = 0; score = 0;
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'flex';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[cur];
+  document.getElementById('q-counter').textContent = `QUESTION ${cur+1} OF ${questions.length}`;
+  document.getElementById('q-score').textContent = `${score} correct`;
+  document.getElementById('progress-fill').style.width = ((cur+1)/questions.length*100)+'%';
+  document.getElementById('question-text').textContent = q.question;
+
+  const list = document.getElementById('options-list');
+  list.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="opt-letter">${LETTERS[i]}</span>${opt}`;
+    btn.onclick = () => selectAnswer(opt, btn);
+    list.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedback-bar');
+  fb.style.display = 'none'; fb.className = 'feedback-bar';
+  document.getElementById('btn-next').style.display = 'none';
+}
+
+function selectAnswer(chosen, btnEl) {
+  const q = questions[cur];
+  const isCorrect = chosen === q.correct;
+  userAnswers[cur] = { chosen, correct: q.correct, question: q.question, isCorrect };
+  if (isCorrect) score++;
+
+  document.querySelectorAll('.option-btn').forEach(b => {
+    b.disabled = true;
+    const txt = b.querySelector('.opt-letter').nextSibling?.textContent?.trim() || b.textContent.replace(/^[ABCD]/,'').trim();
+    if (b === btnEl) b.classList.add(isCorrect ? 'correct' : 'wrong');
+    if (txt === q.correct && !isCorrect) b.classList.add('reveal-correct');
+  });
+
+  const fb = document.getElementById('feedback-bar');
+  fb.className = 'feedback-bar ' + (isCorrect ? 'correct' : 'wrong');
+  document.getElementById('fb-icon').textContent = isCorrect ? '✓ ' : '✗ ';
+  document.getElementById('fb-text').innerHTML = isCorrect
+    ? 'Correct!'
+    : `Not quite — the answer is <strong>${q.correct}</strong>`;
+  fb.style.display = 'flex';
+  document.getElementById('q-score').textContent = `${score} correct`;
+
+  const nb = document.getElementById('btn-next');
+  nb.textContent = cur === questions.length-1 ? 'See results →' : 'Next →';
+  nb.style.display = 'block';
+}
+
+function nextQuestion() {
+  if (cur < questions.length-1) { cur++; renderQuestion(); }
+  else showSummary();
+}
+
+function showSummary() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('summary-screen').style.display = 'block';
+  const pct = Math.round(score/questions.length*100);
+  document.getElementById('sum-score').textContent = `${score} / ${questions.length}`;
+  document.getElementById('sum-pct').textContent = pct+'%';
+  document.getElementById('sum-emoji').textContent = pct>=80?'🏆':pct>=50?'🎓':'📚';
+  document.getElementById('sum-sub').textContent = pct>=80 ? 'Outstanding — you really know your stuff.'
+    : pct>=50 ? 'Good effort — a bit more revision and you\'ll nail it.'
+    : 'Keep going — practice makes perfect.';
+  const fill = document.getElementById('sum-prog-fill');
+  fill.style.width = '0%';
+  fill.style.background = pct>=80?'var(--lime)':pct>=50?'var(--violet)':'var(--pink)';
+  setTimeout(() => fill.style.width = pct+'%', 80);
+
+  const list = document.getElementById('results-list');
+  list.innerHTML = '';
+  userAnswers.forEach((a,i) => {
+    if (!a) return;
+    const div = document.createElement('div');
+    div.className = 'result-item '+(a.isCorrect?'r-correct':'r-wrong');
+    div.innerHTML = `<div style="font-size:16px;flex-shrink:0;margin-top:2px">${a.isCorrect?'✅':'❌'}</div>
+      <div><div class="result-q">Q${i+1}: ${a.question}</div>
+      <div class="result-a">Your answer: <span class="${a.isCorrect?'ca':'wa'}">${a.chosen}</span>
+      ${!a.isCorrect?`<br>Correct: <span class="ca">${a.correct}</span>`:''}</div></div>`;
+    list.appendChild(div);
+  });
+}
+
+function retryQuiz() {
+  cur=0; score=0;
+  userAnswers = new Array(questions.length).fill(null);
+  questions.forEach(q => q.options = shuffle([q.correct, ...questions.find(x=>x.correct===q.correct)?.options.filter(o=>o!==q.correct) || q.options.filter(o=>o!==q.correct)]));
+  document.getElementById('summary-screen').style.display='none';
+  document.getElementById('quiz-screen').style.display='flex';
+  renderQuestion();
+}
+
+function goBack() {
+  document.getElementById('summary-screen').style.display='none';
+  document.getElementById('quiz-screen').style.display='none';
+  document.getElementById('setup-screen').style.display='block';
+}
+</script>
+</body>
+</html>
